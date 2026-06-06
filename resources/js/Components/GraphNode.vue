@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { Handle, Position } from '@vueflow/core';
+import { Handle, Position } from '@vue-flow/core';
 
 const props = defineProps({ data: Object });
 
