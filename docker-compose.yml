@@ -1,6 +1,5 @@
 services:
   app:
-    image: php:8.3-fpm
     container_name: glm-app
     build:
       context: .
