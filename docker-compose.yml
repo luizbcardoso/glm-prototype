@@ -1,0 +1,64 @@
+services:
+  app:
+    image: php:8.3-fpm
+    container_name: glm-app
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    depends_on:
+      pgsql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - glm-network
+
+  pgsql:
+    image: postgres:16-alpine
+    container_name: glm-db
+    environment:
+      POSTGRES_DB: glm
+      POSTGRES_USER: glm
+      POSTGRES_PASSWORD: glm_secret_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glm -d glm"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - glm-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: glm-cache
+    ports:
+      - "6379:6379"
+    networks:
+      - glm-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: glm-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - glm-network
+
+networks:
+  glm-network:
+    driver: bridge
+
+volumes:
+  pgsql-data:
